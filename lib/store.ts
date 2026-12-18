@@ -4,13 +4,9 @@ import type { StoredReport } from "./types";
 // Les rapports expirent après 30 jours. La photo n'est JAMAIS stockée côté serveur.
 const TTL_SECONDS = 60 * 60 * 24 * 30;
 
-export const redis =
-  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? new Redis({
-        url: process.env.UPSTASH_REDIS_REST_URL,
-        token: process.env.UPSTASH_REDIS_REST_TOKEN,
-      })
-    : null;
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+export const redis = REDIS_URL && REDIS_TOKEN ? new Redis({ url: REDIS_URL, token: REDIS_TOKEN }) : null;
 
 // Fallback en mémoire : uniquement pour le développement local.
 const g = globalThis as unknown as { __reports?: Map<string, StoredReport>; __paidOnce?: Set<string> };
