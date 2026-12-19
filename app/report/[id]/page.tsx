@@ -8,6 +8,8 @@ import ShareScore from "./ShareScore";
 import { loadDiagram } from "@/lib/face";
 import type { Metrics, PublicReport } from "@/lib/types";
 import { tierOf } from "@/lib/tier";
+import { formatPrice, type Key } from "@/lib/i18n";
+import { useLang } from "../../LangProvider";
 
 export default function Page() {
   return (
@@ -18,15 +20,17 @@ export default function Page() {
 }
 
 function Loading() {
+  const { t } = useLang();
   return (
     <div className="status" style={{ padding: "80px 0" }}>
-      <span className="spinner" /> Chargement du rapport…
+      <span className="spinner" /> {t("rep.loading")}
     </div>
   );
 }
 
 function Report() {
   const { id } = useParams<{ id: string }>();
+  const { lang, t } = useLang();
   const search = useSearchParams();
   const [data, setData] = useState<PublicReport | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -42,27 +46,27 @@ function Report() {
         setData(d);
         if (sid) window.history.replaceState(null, "", `/report/${id}`);
       })
-      .catch((e) => setError(e.message || "Rapport introuvable."));
+      .catch((e) => setError(e.message || t("rep.notFound")));
   }, [id, search]);
 
   if (error) return <p className="error" style={{ padding: "80px 0" }}>{error}</p>;
   if (!data) return <Loading />;
 
-  const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const date = new Date().toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <>
       <div className="rhead">
         <div>
-          <p className="eyebrow">Rapport N° {id.slice(0, 8).toUpperCase()}</p>
-          <h1 className="h2" style={{ marginTop: 10 }}>Ton rapport facial</h1>
+          <p className="eyebrow">{t("rep.number")} {id.slice(0, 8).toUpperCase()}</p>
+          <h1 className="h2" style={{ marginTop: 10 }}>{t("rep.title")}</h1>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <span className="muted small">{date}</span>
           <ShareScore data={data} diagram={diagram} />
           {data.paid && (
             <button className="btn ghost no-print" style={{ height: 40, padding: "0 18px" }} onClick={() => window.print()}>
-              Enregistrer en PDF
+              {t("rep.pdf")}
             </button>
           )}
         </div>
@@ -74,14 +78,14 @@ function Report() {
           {diagram ? (
             <Diagram image={diagram.diagramImage} points={diagram.points} />
           ) : (
-            <div className="diagram-empty">Le diagramme est visible sur l&apos;appareil utilisé pour l&apos;analyse. Ta photo n&apos;est pas conservée sur nos serveurs.</div>
+            <div className="diagram-empty">{t("rep.noDiagram")}</div>
           )}
-          <p className="eyebrow" style={{ margin: "14px 8px 4px" }}>Repères, axe médian et tiers du visage</p>
+          <p className="eyebrow" style={{ margin: "14px 8px 4px" }}>{t("rep.fig")}</p>
         </div>
 
         <div className="card score-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
           <div>
-            <p className="eyebrow" style={{ color: "#b3b8d8" }}>Score global</p>
+            <p className="eyebrow" style={{ color: "#b3b8d8" }}>{t("rep.overall")}</p>
             <div className="score-row" style={{ marginTop: 18 }}>
               <div className="score-big">
                 {data.overall_score.toFixed(1)}
@@ -89,7 +93,7 @@ function Report() {
               </div>
               <div style={{ textAlign: "right" }}>
                 <span className="tier big">{tierOf(data.overall_score).short}</span>
-                <p className="small" style={{ marginTop: 8, color: "#b3b8d8" }}>{tierOf(data.overall_score).long}</p>
+                <p className="small" style={{ marginTop: 8, color: "#b3b8d8" }}>{t(tierOf(data.overall_score).key)}</p>
               </div>
             </div>
             <div className="bar"><i style={{ width: `${data.overall_score * 10}%` }} /></div>
@@ -97,7 +101,7 @@ function Report() {
           </div>
           {data.strengths.length > 0 && (
             <div>
-              <p className="eyebrow" style={{ marginBottom: 12 }}>Points forts</p>
+              <p className="eyebrow" style={{ marginBottom: 12 }}>{t("rep.strengths")}</p>
               <div className="chips">{data.strengths.map((s) => <span key={s} className="chip">{s}</span>)}</div>
             </div>
           )}
@@ -107,8 +111,8 @@ function Report() {
       {/* Mesures */}
       <section className="section">
         <div className="section-head">
-          <h2 className="h2">Mesures</h2>
-          <span className="eyebrow">Calculées sur 468 repères</span>
+          <h2 className="h2">{t("rep.metrics")}</h2>
+          <span className="eyebrow">{t("rep.metricsSub")}</span>
         </div>
         <div className="card">
           <MetricsTable m={data.metrics} />
@@ -118,8 +122,8 @@ function Report() {
       {/* Catégories */}
       <section className="section">
         <div className="section-head">
-          <h2 className="h2">Évaluation détaillée</h2>
-          <span className="eyebrow">{data.categories.length + data.lockedCategories.length} catégories</span>
+          <h2 className="h2">{t("rep.detail")}</h2>
+          <span className="eyebrow">{data.categories.length + data.lockedCategories.length} {t("rep.categories")}</span>
         </div>
         <div className="grid g3">
           {data.categories.map((c) => (
@@ -150,20 +154,20 @@ function Report() {
       {/* Recommandations */}
       <section className="section">
         <div className="section-head">
-          <h2 className="h2">Plan d&apos;amélioration</h2>
-          <span className="eyebrow">Par priorité</span>
+          <h2 className="h2">{t("rep.plan")}</h2>
+          <span className="eyebrow">{t("rep.byPrio")}</span>
         </div>
         <div className="card">
           {data.recommendations.map((r) => (
             <div key={r.key} className="reco">
               <span className="cat-label">{r.label}</span>
               <span className="cat-comment">{r.advice}</span>
-              <span className={`prio ${r.priority}`}>{prioLabel(r.priority)}</span>
+              <span className={`prio ${r.priority}`}>{t(`prio.${r.priority}` as Key)}</span>
             </div>
           ))}
           {data.lockedRecommendationCount > 0 && (
             <div className="reco locked">
-              <span className="cat-label muted">+ {data.lockedRecommendationCount} recommandations</span>
+              <span className="cat-label muted">+ {data.lockedRecommendationCount} {t("rep.moreRecos")}</span>
               <div className="ghost-lines" aria-hidden><i style={{ width: "92%", marginTop: 4 }} /><i style={{ width: "70%" }} /></div>
               <span />
             </div>
@@ -173,18 +177,18 @@ function Report() {
 
       {data.photo_note && (
         <p className="muted small" style={{ marginTop: 28, maxWidth: 680 }}>
-          Note sur la photo : {data.photo_note}
+          {t("rep.photoNote")} {data.photo_note}
         </p>
       )}
       <p className="muted small" style={{ marginTop: 10, maxWidth: 680 }}>
-        Ce rapport est une évaluation indicative générée par IA à partir d&apos;une seule photo. Il ne constitue pas un avis
-        médical. Pour toute procédure esthétique, consulte un professionnel de santé qualifié.
+        {t("rep.disclaimer")}
       </p>
     </>
   );
 }
 
 function Paywall({ id, price, promo }: { id: string; price: number; promo: PublicReport["promo"] }) {
+  const { lang, t } = useLang();
   const [adult, setAdult] = useState(false);
   const [waiver, setWaiver] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -197,54 +201,53 @@ function Paywall({ id, price, promo }: { id: string; price: number; promo: Publi
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reportId: id, adult, waiver }),
+        body: JSON.stringify({ reportId: id, adult, waiver, lang }),
       });
       const d = await r.json();
-      if (!r.ok || !d.url) throw new Error(d.error ?? "Paiement indisponible.");
+      if (!r.ok || !d.url) throw new Error(d.error ?? t("pay.unavailable"));
       window.location.href = d.url;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur.");
+      setError(e instanceof Error ? e.message : t("err.unknown"));
       setLoading(false);
     }
   }
 
-  const euros = fmtEuros(price);
+  const euros = formatPrice(price, lang);
 
   return (
     <section className="section no-print">
       <div className="card paywall">
         <div className="grid g2" style={{ alignItems: "end", gap: 32 }}>
           <div>
-            <p className="eyebrow" style={{ color: "#b3b8d8" }}>Rapport complet</p>
-            <h2 className="h2" style={{ marginTop: 12 }}>Débloque toutes tes notes et ton plan pour monter d&apos;un tier.</h2>
+            <p className="eyebrow" style={{ color: "#b3b8d8" }}>{t("pay.eyebrow")}</p>
+            <h2 className="h2" style={{ marginTop: 12 }}>{t("pay.title")}</h2>
             <p className="muted" style={{ marginTop: 12 }}>
-              Mâchoire, menton, pommettes, peau, cheveux, harmonie, potentiel photo, et chaque recommandation détaillée. Paiement unique, accès immédiat.
+              {t("pay.desc")}
             </p>
           </div>
           <div>
             {promo && <PromoBadge promo={promo} />}
-            <div className="price">{euros} €</div>
+            <div className="price">{euros}</div>
             {promo && (
               <p className="small" style={{ marginTop: 8, color: "#d6d9ec" }}>
-                Prix spécial Noël jusqu&apos;au 31 décembre, puis {fmtEuros(promo.afterCents)} € à partir du 1er janvier.
+                {t("pay.after", { price: formatPrice(promo.afterCents, lang) })}
               </p>
             )}
             <label className="check">
               <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-              <span>Je confirme avoir 18 ans ou plus.</span>
+              <span>{t("pay.adult")}</span>
             </label>
             <label className="check">
               <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
               <span>
-                Je demande l&apos;accès immédiat au rapport complet et je renonce à mon droit de rétractation dès son
-                déblocage. J&apos;accepte les{" "}
-                <a href="/cgv" target="_blank">CGV</a>.
+                {t("pay.waiver")}{" "}
+                <a href="/cgv" target="_blank">{t("pay.cgv")}</a>.
               </span>
             </label>
             <button className="btn full" style={{ marginTop: 18 }} disabled={!adult || !waiver || loading} onClick={pay}>
-              {loading ? "Redirection…" : "Débloquer le rapport"}
+              {loading ? t("pay.redirect") : t("pay.cta")}
             </button>
-            <p className="muted small" style={{ marginTop: 10 }}>Carte, Apple Pay, Google Pay · Paiement sécurisé Stripe</p>
+            <p className="muted small" style={{ marginTop: 10 }}>{t("pay.methods")}</p>
             {error && <p className="error">{error}</p>}
           </div>
         </div>
@@ -253,15 +256,14 @@ function Paywall({ id, price, promo }: { id: string; price: number; promo: Publi
   );
 }
 
-const fmtEuros = (c: number) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: c % 100 ? 2 : 0 });
-
 // Mention « Spécial Noël » avec compte à rebours, qui disparaît d'elle-même à la fin de l'offre.
 function PromoBadge({ promo }: { promo: NonNullable<PublicReport["promo"]> }) {
+  const { lang, t } = useLang();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, []);
   if (now !== null && now >= promo.endsAt) return null;
   const left = Math.max(0, promo.endsAt - (now ?? promo.endsAt));
@@ -272,10 +274,10 @@ function PromoBadge({ promo }: { promo: NonNullable<PublicReport["promo"]> }) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
     <div className="promo">
-      <span className="tier">Spécial Noël</span>
+      <span className="tier">{t("pay.xmas")}</span>
       {now !== null && (
         <span className="promo-timer">
-          Fin dans {d > 0 ? `${d} j ` : ""}{pad(h)} h {pad(m)} min {pad(s)} s
+          {t("pay.ends")} {d > 0 ? `${d} ${lang === "fr" ? "j" : "d"} ` : ""}{pad(h)} h {pad(m)} min {pad(s)} s
         </span>
       )}
     </div>
@@ -283,15 +285,17 @@ function PromoBadge({ promo }: { promo: NonNullable<PublicReport["promo"]> }) {
 }
 
 function MetricsTable({ m }: { m: Metrics }) {
+  const { lang, t } = useLang();
+  const n = (v: number, d: number) => (lang === "fr" ? v.toFixed(d).replace(".", ",") : v.toFixed(d));
   const rows: [string, string, string][] = [
-    ["Indice de symétrie", `${m.symmetryPct.toFixed(0)} %`, "100 % = parfait"],
-    ["Tiers du visage (haut / milieu / bas)", m.thirds.map((t) => t.toFixed(0)).join(" / "), "33 / 33 / 33"],
-    ["Ratio hauteur / largeur", m.faceRatio.toFixed(2), "≈ 1,3 – 1,5"],
-    ["Écart des yeux / largeur d'un œil", m.eyeSpacingRatio.toFixed(2), "≈ 1,0"],
-    ["Inclinaison canthale", `${m.canthalTiltDeg > 0 ? "+" : ""}${m.canthalTiltDeg.toFixed(1)}°`, "légèrement positive"],
-    ["Largeur bouche / nez", m.noseToMouthRatio.toFixed(2), "≈ 1,5"],
-    ["Lèvre inférieure / supérieure", m.lipRatio.toFixed(2), "≈ 1,6"],
-    ["Largeur mâchoire / pommettes", m.jawToCheekRatio.toFixed(2), "selon le profil"],
+    [t("m.sym"), `${m.symmetryPct.toFixed(0)}${lang === "fr" ? " %" : "%"}`, t("m.symRef")],
+    [t("m.thirds"), m.thirds.map((x) => x.toFixed(0)).join(" / "), "33 / 33 / 33"],
+    [t("m.ratio"), n(m.faceRatio, 2), `≈ ${n(1.3, 1)} – ${n(1.5, 1)}`],
+    [t("m.eyes"), n(m.eyeSpacingRatio, 2), `≈ ${n(1, 1)}`],
+    [t("m.tilt"), `${m.canthalTiltDeg > 0 ? "+" : ""}${n(m.canthalTiltDeg, 1)}°`, t("m.tiltRef")],
+    [t("m.mouth"), n(m.noseToMouthRatio, 2), `≈ ${n(1.5, 1)}`],
+    [t("m.lips"), n(m.lipRatio, 2), `≈ ${n(1.6, 1)}`],
+    [t("m.jaw"), n(m.jawToCheekRatio, 2), t("m.jawRef")],
   ];
   return (
     <table className="metrics">
@@ -304,7 +308,6 @@ function MetricsTable({ m }: { m: Metrics }) {
   );
 }
 
-const prioLabel = (p: string) => (p === "high" ? "Priorité" : p === "medium" ? "Moyen" : "Bonus");
 
 function Lock() {
   return (

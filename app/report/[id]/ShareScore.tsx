@@ -5,6 +5,8 @@ import { BRAND } from "@/lib/brand";
 import { FACE_OVAL } from "@/lib/face";
 import type { PublicReport } from "@/lib/types";
 import { tierOf } from "@/lib/tier";
+import { translate, type Lang } from "@/lib/i18n";
+import { useLang } from "../../LangProvider";
 
 type Pt = { x: number; y: number };
 type DiagramData = { diagramImage: string; points: Record<number, Pt> } | null;
@@ -21,17 +23,18 @@ const SANS = 'Inter, -apple-system, "Helvetica Neue", Arial, sans-serif';
 // Bouton « Partager mon score » : génère une image au format story (1080×1920) dans le navigateur.
 // La photo n'est ajoutée que si la personne le choisit, et ne quitte jamais son appareil.
 export default function ShareScore({ data, diagram }: { data: PublicReport; diagram: DiagramData }) {
+  const { lang, t } = useLang();
   const [withPhoto, setWithPhoto] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function share() {
     setBusy(true);
     try {
-      const blob = await render(data, withPhoto ? diagram : null);
+      const blob = await render(data, withPhoto ? diagram : null, lang);
       const file = new File([blob], `${BRAND.toLowerCase()}-score.png`, { type: "image/png" });
       const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
       if (nav.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file], title: `Mon score ${BRAND}` }).catch(() => {});
+        await nav.share({ files: [file], title: `${t("share.title")} ${BRAND}` }).catch(() => {});
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -48,19 +51,19 @@ export default function ShareScore({ data, diagram }: { data: PublicReport; diag
   return (
     <div className="share no-print">
       <button className="btn ghost" style={{ height: 40, padding: "0 18px" }} onClick={share} disabled={busy}>
-        {busy ? "Création…" : "Partager mon score"}
+        {busy ? t("share.busy") : t("share.btn")}
       </button>
       {diagram && (
         <label className="check" style={{ marginTop: 0 }}>
           <input type="checkbox" checked={withPhoto} onChange={(e) => setWithPhoto(e.target.checked)} />
-          <span>Avec ma photo</span>
+          <span>{t("share.photo")}</span>
         </label>
       )}
     </div>
   );
 }
 
-async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
+async function render(data: PublicReport, diagram: DiagramData, lang: Lang): Promise<Blob> {
   await Promise.all([
     document.fonts.load(`800 200px ${SERIF}`),
     document.fonts.load(`500 30px ${SANS}`),
@@ -113,7 +116,7 @@ async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
   // Score global
   ctx.fillStyle = INK3;
   ctx.font = `500 24px ${SANS}`;
-  spaced(ctx, "SCORE GLOBAL", M, y, 5);
+  spaced(ctx, translate(lang, "share.label"), M, y, 5);
   const ly = y;
   const big = diagram ? 210 : 380;
   ctx.fillStyle = INK;
@@ -157,7 +160,7 @@ async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
   const host = siteHost();
   ctx.fillStyle = INK;
   ctx.font = `800 72px ${SERIF}`;
-  ctx.fillText("Et toi, t'es quel tier ?", M, H - 170);
+  ctx.fillText(translate(lang, "share.cta"), M, H - 170);
   ctx.font = `500 28px ${SANS}`;
   ctx.fillStyle = INK3;
   spaced(ctx, host.toUpperCase(), M, H - 110, 4);

@@ -14,4 +14,5 @@ export const LEGAL = {
   mediatorUrl: "[Site internet du médiateur]",
   host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
   lastUpdate: "15 décembre 2026",
+  lastUpdateEn: "December 15, 2026",
 };

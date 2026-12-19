@@ -1,3 +1,7 @@
+"use client";
+
+import { useLang } from "./LangProvider";
+
 // Visuel de l'accueil : un téléphone qui « scanne » un visage d'exemple.
 // Pour changer la photo : remplacer public/hero.jpg (588 × 736 px), puis ajuster
 // les coordonnées de HERO_POINTS ci-dessous si le visage n'est pas placé pareil.
@@ -13,6 +17,7 @@ const HERO_POINTS = {
 
 export default function HeroPhone() {
   const p = HERO_POINTS;
+  const { lang, t } = useLang();
   return (
     <div className="art" aria-hidden>
       <div className="orb o1" />
@@ -50,21 +55,21 @@ export default function HeroPhone() {
             <div className="hud-row">
               <div>
                 <div className="hud-score">7.4<small> /10</small></div>
-                <div className="small" style={{ color: "#9a9caa", fontSize: 11 }}>Score global</div>
+                <div className="small" style={{ color: "#9a9caa", fontSize: 11 }}>{t("hero.score")}</div>
               </div>
               <span className="tier">HTN · TOP 15%</span>
             </div>
             <div className="hud-bars">
-              {[["Mâchoire", 8.2], ["Yeux", 7.9], ["Symétrie", 7.4]].map(([l, v]) => (
+              {([[t("hero.jaw"), 8.2], [t("hero.eyes"), 7.9], [t("hero.sym"), 7.4]] as const).map(([l, v]) => (
                 <div key={l}>{l}<i style={{ ["--w" as string]: `${Number(v) * 10}%` }} />{v}</div>
               ))}
             </div>
           </div>
         </div>
       </div>
-      <div className="float a"><b>+4,1°</b><span>Canthal tilt positif</span></div>
-      <div className="float b"><b>0,94</b><span>Ratio tiers du visage</span></div>
-      <div className="float c"><b>Hunter eyes</b><span>Détecté</span></div>
+      <div className="float a"><b>{lang === "fr" ? "+4,1°" : "+4.1°"}</b><span>{t("hero.tilt")}</span></div>
+      <div className="float b"><b>{lang === "fr" ? "0,94" : "0.94"}</b><span>{t("hero.thirds")}</span></div>
+      <div className="float c"><b>Hunter eyes</b><span>{t("hero.detected")}</span></div>
     </div>
   );
 }

@@ -51,8 +51,8 @@ export async function analyzeFile(file: File): Promise<FaceResult> {
 
   const landmarker = await getLandmarker();
   const res = landmarker.detect(base);
-  if (!res.faceLandmarks.length) throw new Error("Aucun visage détecté. Prends une photo de face, bien éclairée.");
-  if (res.faceLandmarks.length > 1) throw new Error("Plusieurs visages détectés. Une seule personne sur la photo.");
+  if (!res.faceLandmarks.length) throw new Error("face.none" /* clé traduite dans lib/i18n.ts */);
+  if (res.faceLandmarks.length > 1) throw new Error("face.many" /* clé traduite dans lib/i18n.ts */);
 
   const W = base.width;
   const H = base.height;
@@ -61,7 +61,7 @@ export async function analyzeFile(file: File): Promise<FaceResult> {
   // Vérifie que la photo est de face (yaw approx. via position du nez entre les pommettes)
   const noseX = lm[1].x;
   const yaw = (noseX - lm[234].x) / (lm[454].x - lm[234].x);
-  if (yaw < 0.35 || yaw > 0.65) throw new Error("Visage trop de profil. Regarde l'objectif, de face.");
+  if (yaw < 0.35 || yaw > 0.65) throw new Error("face.profile" /* clé traduite dans lib/i18n.ts */);
 
   const metrics = computeMetrics(lm);
 
@@ -153,7 +153,7 @@ function loadImage(file: File): Promise<HTMLImageElement> {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Image illisible. Utilise un JPG ou PNG."));
+    img.onerror = () => reject(new Error("face.unreadable" /* clé traduite dans lib/i18n.ts */));
     img.src = url;
   });
 }

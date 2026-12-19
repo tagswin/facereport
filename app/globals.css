@@ -46,6 +46,14 @@ button { font: inherit; cursor: pointer; }
 .nav a:hover { color: var(--ink); }
 .nav a.cta { background: var(--acid); color: #07080d; font-weight: 600; }
 @media (max-width: 720px) { .nav a:not(.cta) { display: none; } }
+.top-right { display: flex; align-items: center; gap: 10px; }
+.nav a.cta { white-space: nowrap; }
+.nav .short { display: none; }
+@media (max-width: 460px) { .nav .long { display: none; } .nav .short { display: inline; } }
+.lang { display: flex; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.lang button { background: none; border: 0; color: var(--ink-3); font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 999px; min-width: 38px; }
+.lang button.on { background: var(--line-strong); color: #fff; }
+@media (max-width: 420px) { .brand { font-size: 19px; } .nav a.cta { padding: 8px 12px; font-size: 12px; } .lang button { padding: 6px 8px; min-width: 32px; } }
 .foot { border-top: 1px solid var(--line); margin-top: 96px; padding: 28px 0 40px; color: var(--ink-3); font-size: 12px; }
 .foot .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
@@ -222,7 +230,7 @@ button { font: inherit; cursor: pointer; }
 .promo-timer { font-size: 13px; color: #d6d9ec; font-variant-numeric: tabular-nums; }
 
 .section { margin-top: 56px; }
-.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 16px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 8px 16px; flex-wrap: wrap; }
 
 .prose h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; font-size: 26px; margin: 32px 0 10px; color: #fff; }
 .prose p, .prose li { color: var(--ink-2); margin-bottom: 10px; }

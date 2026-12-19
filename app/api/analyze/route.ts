@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
+import { apiMsg, isLang, langFromRequest, type Lang } from "@/lib/i18n";
 import { randomUUID } from "crypto";
 import { ANALYSIS_PROMPT, CATEGORY_KEYS, REPORT_SCHEMA, formatInstructions } from "@/lib/prompt";
 import { checkAnalysisLimits, clientIp } from "@/lib/limits";
@@ -22,16 +23,19 @@ const effort = (): Effort => {
 };
 
 export async function POST(req: Request) {
+  let lang: Lang = langFromRequest(req);
+  const err = (message: string, status: number) => NextResponse.json({ error: apiMsg(message, lang) }, { status });
   const limited = await checkAnalysisLimits(clientIp(req));
   if (limited) return err(limited, 429);
 
-  let body: { image?: string; metrics?: Metrics; consent?: boolean; adult?: boolean };
+  let body: { image?: string; metrics?: Metrics; consent?: boolean; adult?: boolean; lang?: string };
   try {
     body = await req.json();
   } catch {
     return err("Requête invalide.", 400);
   }
 
+  if (isLang(body.lang)) lang = body.lang;
   if (!body.consent || !body.adult) return err("Consentement et âge requis.", 400);
   const match = body.image?.match(/^data:image\/(jpeg|png|webp);base64,(.+)$/);
   if (!match) return err("Image invalide.", 400);
@@ -40,7 +44,7 @@ export async function POST(req: Request) {
   if (!body.metrics) return err("Mesures manquantes.", 400);
 
   const metrics = sanitizeMetrics(body.metrics);
-  const language = process.env.REPORT_LANGUAGE ?? "French";
+  const language = lang === "en" ? "English" : "French";
 
   const ref = await refFromRequest(req);
 
@@ -101,9 +105,6 @@ export async function POST(req: Request) {
   return NextResponse.json(toPublic(stored));
 }
 
-function err(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
-}
 
 const clamp = (n: unknown, lo = 1, hi = 10) => {
   const x = typeof n === "number" && isFinite(n) ? n : 5;

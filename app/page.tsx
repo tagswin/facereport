@@ -4,11 +4,14 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { analyzeFile, saveDiagram } from "@/lib/face";
 import HeroPhone from "./HeroPhone";
+import { useLang } from "./LangProvider";
+import type { Key } from "@/lib/i18n";
 
 type Phase = "idle" | "detecting" | "analyzing";
 
 export default function Home() {
   const router = useRouter();
+  const { lang, t } = useLang();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -20,7 +23,7 @@ export default function Home() {
 
   function pick(f: File | undefined) {
     if (!f) return;
-    if (!f.type.startsWith("image/")) return setError("Choisis une image (JPG, PNG).");
+    if (!f.type.startsWith("image/")) return setError(t("home.notImage"));
     setError(null);
     setFile(f);
     setPreview(URL.createObjectURL(f));
@@ -36,14 +39,14 @@ export default function Home() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: face.apiImage, metrics: face.metrics, adult, consent }),
+        body: JSON.stringify({ image: face.apiImage, metrics: face.metrics, adult, consent, lang }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Erreur inconnue.");
+      if (!res.ok) throw new Error(data.error ?? t("err.unknown"));
       saveDiagram(data.id, face);
       router.push(`/report/${data.id}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur inconnue.");
+      setError(e instanceof Error ? t(e.message as Key) : t("err.unknown"));
       setPhase("idle");
     }
   }
@@ -55,22 +58,21 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <span className="pill"><i />Analyse IA · 468 repères faciaux</span>
+          <span className="pill"><i />{t("home.pill")}</span>
           <h1 className="display" style={{ marginTop: 22 }}>
-            Connais ton vrai <em>niveau.</em>
+            {t("home.title1")} <em>{t("home.title2")}</em>
           </h1>
           <p className="lead" style={{ marginTop: 22 }}>
-            Une photo, 30 secondes. Score sur 10, ton tier, ta mâchoire, tes yeux, tes tiers du visage. Puis un plan
-            précis pour monter d&apos;un cran.
+            {t("home.lead")}
           </p>
           <div className="hero-btns">
-            <a className="btn light" href="#scan">Scanner mon visage <em>→</em></a>
-            <a className="btn ghost" href="#comment">Comment ça marche</a>
+            <a className="btn light" href="#scan">{t("home.cta")} <em>→</em></a>
+            <a className="btn ghost" href="#comment">{t("nav.how")}</a>
           </div>
           <div className="stats">
-            <div><b>15</b><span>critères notés sur 10</span></div>
-            <div><b>30 s</b><span>pour ton résultat</span></div>
-            <div><b>0</b><span>photo conservée</span></div>
+            <div><b>15</b><span>{t("home.stat1")}</span></div>
+            <div><b>30 s</b><span>{t("home.stat2")}</span></div>
+            <div><b>0</b><span>{t("home.stat3")}</span></div>
           </div>
         </div>
         <HeroPhone />
@@ -78,11 +80,10 @@ export default function Home() {
 
       <section className="scan-section" id="scan">
         <div>
-          <span className="pill"><i />Étape 1</span>
-          <h2 className="h2" style={{ marginTop: 18 }}>Lance ton scan.</h2>
+          <span className="pill"><i />{t("home.step")}</span>
+          <h2 className="h2" style={{ marginTop: 18 }}>{t("home.scanTitle")}</h2>
           <p className="lead" style={{ marginTop: 14 }}>
-            Photo de face, lumière naturelle, visage dégagé, sans filtre ni lunettes. L&apos;analyse des repères se fait
-            sur ton téléphone et ta photo n&apos;est jamais conservée.
+            {t("home.scanLead")}
           </p>
         </div>
 
@@ -104,32 +105,32 @@ export default function Home() {
                   <ellipse cx="19" cy="18" rx="10" ry="13" />
                   <path d="M19 5v26M9 14h20M11 23h16" strokeDasharray="2 2" />
                 </svg>
-                <p style={{ marginTop: 16, fontSize: 15, color: "#fff", fontWeight: 600 }}>Dépose ou choisis une photo de face</p>
-                <p className="muted small" style={{ marginTop: 6 }}>JPG ou PNG</p>
+                <p style={{ marginTop: 16, fontSize: 15, color: "#fff", fontWeight: 600 }}>{t("home.drop")}</p>
+                <p className="muted small" style={{ marginTop: 6 }}>{t("home.dropHint")}</p>
               </>
             )}
           </div>
 
           <label className="check">
             <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} disabled={busy} />
-            <span>J&apos;ai 18 ans ou plus et c&apos;est ma propre photo.</span>
+            <span>{t("home.adult")}</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} disabled={busy} />
             <span>
-              J&apos;accepte que ma photo soit analysée par IA. Elle n&apos;est pas conservée.{" "}
-              <a href="/confidentialite" target="_blank">En savoir plus</a>
+              {t("home.consent")}{" "}
+              <a href="/confidentialite" target="_blank">{t("home.more")}</a>
             </span>
           </label>
 
           <button className="btn full" style={{ marginTop: 20 }} disabled={!ready} onClick={run}>
-            {busy ? "Analyse en cours…" : "Lancer l'analyse"}
+            {busy ? t("home.running") : t("home.run")}
           </button>
 
           {busy && (
             <div className="status">
               <span className="spinner" />
-              {phase === "detecting" ? "Détection des repères du visage…" : "Évaluation des proportions, 20 à 40 secondes…"}
+              {phase === "detecting" ? t("home.detecting") : t("home.analyzing")}
             </div>
           )}
           {error && <p className="error">{error}</p>}
@@ -137,16 +138,16 @@ export default function Home() {
       </section>
 
       <section className="steps" id="comment">
-        <h2 className="h2" style={{ marginBottom: 22 }}>Comment ça marche</h2>
+        <h2 className="h2" style={{ marginBottom: 22 }}>{t("home.howTitle")}</h2>
         <div className="grid g3">
-          {[
-            ["1", "Mesure", "468 repères du visage détectés directement sur ton appareil : symétrie, tiers, canthal tilt, écart des yeux, ratios."],
-            ["2", "Score et tier", "Quinze catégories notées sur 10, de la mâchoire au potentiel photogénique, et ton tier. Des notes réalistes, pas gonflées."],
-            ["3", "Plan pour monter", "Coupe, barbe, skincare, sourcils, posture, style et photo : des recommandations concrètes et atteignables."],
-          ].map(([n, t, d]) => (
+          {([
+            ["1", t("home.s1t"), t("home.s1d")],
+            ["2", t("home.s2t"), t("home.s2d")],
+            ["3", t("home.s3t"), t("home.s3d")],
+          ] as const).map(([n, title, d]) => (
             <div key={n} className="card soft">
               <div className="step-n">{n}</div>
-              <p className="cat-label" style={{ marginTop: 18, fontSize: 16 }}>{t}</p>
+              <p className="cat-label" style={{ marginTop: 18, fontSize: 16 }}>{title}</p>
               <p className="cat-comment" style={{ marginTop: 8 }}>{d}</p>
             </div>
           ))}
