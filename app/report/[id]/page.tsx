@@ -7,6 +7,7 @@ import Diagram from "./Diagram";
 import ShareScore from "./ShareScore";
 import { loadDiagram } from "@/lib/face";
 import type { Metrics, PublicReport } from "@/lib/types";
+import { tierOf } from "@/lib/tier";
 
 export default function Page() {
   return (
@@ -54,7 +55,7 @@ function Report() {
       <div className="rhead">
         <div>
           <p className="eyebrow">Rapport N° {id.slice(0, 8).toUpperCase()}</p>
-          <h1 className="h2" style={{ marginTop: 10 }}>Rapport esthétique du visage</h1>
+          <h1 className="h2" style={{ marginTop: 10 }}>Ton rapport facial</h1>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <span className="muted small">{date}</span>
@@ -75,15 +76,21 @@ function Report() {
           ) : (
             <div className="diagram-empty">Le diagramme est visible sur l&apos;appareil utilisé pour l&apos;analyse. Ta photo n&apos;est pas conservée sur nos serveurs.</div>
           )}
-          <p className="eyebrow" style={{ margin: "14px 8px 4px" }}>Fig. 1 · Repères, axe médian et tiers du visage</p>
+          <p className="eyebrow" style={{ margin: "14px 8px 4px" }}>Repères, axe médian et tiers du visage</p>
         </div>
 
-        <div className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
+        <div className="card score-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
           <div>
-            <p className="eyebrow">Potentiel esthétique global</p>
-            <div className="score-big" style={{ marginTop: 18 }}>
-              {data.overall_score.toFixed(1)}
-              <small>/ 10</small>
+            <p className="eyebrow" style={{ color: "#b3b8d8" }}>Score global</p>
+            <div className="score-row" style={{ marginTop: 18 }}>
+              <div className="score-big">
+                {data.overall_score.toFixed(1)}
+                <small>/ 10</small>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <span className="tier big">{tierOf(data.overall_score).short}</span>
+                <p className="small" style={{ marginTop: 8, color: "#b3b8d8" }}>{tierOf(data.overall_score).long}</p>
+              </div>
             </div>
             <div className="bar"><i style={{ width: `${data.overall_score * 10}%` }} /></div>
             <p className="cat-comment" style={{ fontSize: 15 }}>{data.overall_summary}</p>
@@ -208,8 +215,8 @@ function Paywall({ id, price }: { id: string; price: number }) {
       <div className="card paywall">
         <div className="grid g2" style={{ alignItems: "end", gap: 32 }}>
           <div>
-            <p className="eyebrow" style={{ color: "#9b9b9b" }}>Rapport complet</p>
-            <h2 className="h2" style={{ marginTop: 12 }}>Débloque toutes les catégories et ton plan d&apos;amélioration.</h2>
+            <p className="eyebrow" style={{ color: "#b3b8d8" }}>Rapport complet</p>
+            <h2 className="h2" style={{ marginTop: 12 }}>Débloque toutes tes notes et ton plan pour monter d&apos;un tier.</h2>
             <p className="muted" style={{ marginTop: 12 }}>
               Mâchoire, menton, pommettes, peau, cheveux, harmonie, potentiel photo, et chaque recommandation détaillée. Paiement unique, accès immédiat.
             </p>

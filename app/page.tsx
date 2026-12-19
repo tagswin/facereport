@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { analyzeFile, saveDiagram } from "@/lib/face";
+import HeroPhone from "./HeroPhone";
 
 type Phase = "idle" | "detecting" | "analyzing";
 
@@ -53,16 +54,35 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <div>
-          <p className="eyebrow" style={{ marginBottom: 22 }}>Analyse esthétique du visage</p>
-          <h1 className="display">
-            Ton visage,
-            <br />
-            <em>mesuré.</em>
+        <div className="hero-copy">
+          <span className="pill"><i />Analyse IA · 468 repères faciaux</span>
+          <h1 className="display" style={{ marginTop: 22 }}>
+            Connais ton vrai <em>niveau.</em>
           </h1>
-          <p className="lead" style={{ marginTop: 28 }}>
-            Symétrie, tiers du visage, proportions, mâchoire, peau. Un rapport honnête, noté sans complaisance,
-            avec un plan d&apos;amélioration concret construit sur tes points forts.
+          <p className="lead" style={{ marginTop: 22 }}>
+            Une photo, 30 secondes. Score sur 10, ton tier, ta mâchoire, tes yeux, tes tiers du visage. Puis un plan
+            précis pour monter d&apos;un cran.
+          </p>
+          <div className="hero-btns">
+            <a className="btn light" href="#scan">Scanner mon visage <em>→</em></a>
+            <a className="btn ghost" href="#comment">Comment ça marche</a>
+          </div>
+          <div className="stats">
+            <div><b>15</b><span>critères notés sur 10</span></div>
+            <div><b>30 s</b><span>pour ton résultat</span></div>
+            <div><b>0</b><span>photo conservée</span></div>
+          </div>
+        </div>
+        <HeroPhone />
+      </section>
+
+      <section className="scan-section" id="scan">
+        <div>
+          <span className="pill"><i />Étape 1</span>
+          <h2 className="h2" style={{ marginTop: 18 }}>Lance ton scan.</h2>
+          <p className="lead" style={{ marginTop: 14 }}>
+            Photo de face, lumière naturelle, visage dégagé, sans filtre ni lunettes. L&apos;analyse des repères se fait
+            sur ton téléphone et ta photo n&apos;est jamais conservée.
           </p>
         </div>
 
@@ -80,14 +100,12 @@ export default function Home() {
               <img src={preview} alt="" />
             ) : (
               <>
-                <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="1">
+                <svg width="40" height="40" viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="1.4">
                   <ellipse cx="19" cy="18" rx="10" ry="13" />
                   <path d="M19 5v26M9 14h20M11 23h16" strokeDasharray="2 2" />
                 </svg>
-                <p style={{ marginTop: 16, fontSize: 14 }}>Dépose une photo de face</p>
-                <p className="muted small" style={{ marginTop: 6 }}>
-                  Lumière naturelle, visage dégagé, sans filtre ni lunettes
-                </p>
+                <p style={{ marginTop: 16, fontSize: 15, color: "#fff", fontWeight: 600 }}>Dépose ou choisis une photo de face</p>
+                <p className="muted small" style={{ marginTop: 6 }}>JPG ou PNG</p>
               </>
             )}
           </div>
@@ -118,16 +136,17 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="steps">
+      <section className="steps" id="comment">
+        <h2 className="h2" style={{ marginBottom: 22 }}>Comment ça marche</h2>
         <div className="grid g3">
           {[
-            ["01", "Mesure", "468 repères du visage détectés directement sur ton appareil : symétrie, tiers, écart des yeux, ratios."],
-            ["02", "Évaluation", "Quinze catégories notées sur 10, de la mâchoire au potentiel photogénique. Des notes réalistes, pas gonflées."],
-            ["03", "Plan d'action", "Coupe, barbe, skincare, sourcils, posture, style et photo : des recommandations concrètes et atteignables."],
+            ["1", "Mesure", "468 repères du visage détectés directement sur ton appareil : symétrie, tiers, canthal tilt, écart des yeux, ratios."],
+            ["2", "Score et tier", "Quinze catégories notées sur 10, de la mâchoire au potentiel photogénique, et ton tier. Des notes réalistes, pas gonflées."],
+            ["3", "Plan pour monter", "Coupe, barbe, skincare, sourcils, posture, style et photo : des recommandations concrètes et atteignables."],
           ].map(([n, t, d]) => (
             <div key={n} className="card soft">
               <div className="step-n">{n}</div>
-              <p className="cat-label" style={{ marginTop: 18 }}>{t}</p>
+              <p className="cat-label" style={{ marginTop: 18, fontSize: 16 }}>{t}</p>
               <p className="cat-comment" style={{ marginTop: 8 }}>{d}</p>
             </div>
           ))}

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Un rapport esthétique du visage, mesuré et honnête, avec un plan d'amélioration concret.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#07080d" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,17 +18,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"
         />
       </head>
       <body>
         <header className="top">
           <div className="wrap">
             <Link href="/" className="brand">
+              <b>{BRAND.charAt(0)}</b>
               {BRAND}
-              <sup>FACE REPORT</sup>
             </Link>
-            <span className="eyebrow">Édition 01</span>
+            <nav className="nav">
+              <Link href="/#comment">Comment ça marche</Link>
+              <Link href="/#scan" className="cta">Scanner mon visage</Link>
+            </nav>
           </div>
         </header>
         <main className="wrap">{children}</main>

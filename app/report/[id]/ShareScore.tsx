@@ -4,16 +4,18 @@ import { useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { FACE_OVAL } from "@/lib/face";
 import type { PublicReport } from "@/lib/types";
+import { tierOf } from "@/lib/tier";
 
 type Pt = { x: number; y: number };
 type DiagramData = { diagramImage: string; points: Record<number, Pt> } | null;
 
 const W = 1080;
 const H = 1920;
-const INK = "#0b0b0b";
-const INK3 = "#8a8a8a";
-const LINE = "#e4e4e2";
-const SERIF = '"Instrument Serif", "Times New Roman", serif';
+const INK = "#ffffff";
+const INK3 = "#8e91a0";
+const LINE = "#23263a";
+const ACID = "#c6ff3d";
+const SERIF = '"Inter Tight", Inter, -apple-system, Arial, sans-serif';
 const SANS = 'Inter, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
 // Bouton « Partager mon score » : génère une image au format story (1080×1920) dans le navigateur.
@@ -60,7 +62,7 @@ export default function ShareScore({ data, diagram }: { data: PublicReport; diag
 
 async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
   await Promise.all([
-    document.fonts.load(`200px ${SERIF}`),
+    document.fonts.load(`800 200px ${SERIF}`),
     document.fonts.load(`500 30px ${SANS}`),
   ]).catch(() => {});
 
@@ -68,19 +70,23 @@ async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
   c.width = W;
   c.height = H;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#fff";
+  const bg = ctx.createRadialGradient(W * 0.3, H * 0.12, 0, W * 0.3, H * 0.12, H * 0.9);
+  bg.addColorStop(0, "#1b2ba0");
+  bg.addColorStop(0.35, "#0b1140");
+  bg.addColorStop(1, "#05060c");
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = "alphabetic";
 
   const M = 90; // marge
   // En-tête
   ctx.fillStyle = INK;
-  ctx.font = `76px ${SERIF}`;
+  ctx.font = `800 76px ${SERIF}`;
   ctx.fillText(BRAND, M, 170);
   const bw = ctx.measureText(BRAND).width;
   ctx.font = `500 20px ${SANS}`;
   ctx.fillStyle = INK3;
-  spaced(ctx, "FACE REPORT", M + bw + 16, 140, 4);
+  spaced(ctx, "FACE SCAN", M + bw + 16, 140, 4);
   line(ctx, M, 220, W - M, 220, LINE);
 
   let y = 300;
@@ -107,10 +113,11 @@ async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
   // Score global
   ctx.fillStyle = INK3;
   ctx.font = `500 24px ${SANS}`;
-  spaced(ctx, "POTENTIEL ESTHÉTIQUE GLOBAL", M, y, 5);
+  spaced(ctx, "SCORE GLOBAL", M, y, 5);
+  const ly = y;
   const big = diagram ? 210 : 380;
   ctx.fillStyle = INK;
-  ctx.font = `${big}px ${SERIF}`;
+  ctx.font = `800 ${big}px ${SERIF}`;
   const score = data.overall_score.toFixed(1);
   const sy = y + big * 0.92;
   ctx.fillText(score, M - 6, sy);
@@ -120,7 +127,16 @@ async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
   ctx.fillText("/ 10", M + sw + 14, sy);
   y = sy + 50;
   line(ctx, M, y, W - M, y, LINE, 4);
-  line(ctx, M, y, M + (W - 2 * M) * (data.overall_score / 10), y, INK, 4);
+  // Tier
+  const tier = tierOf(data.overall_score).short.toUpperCase();
+  ctx.font = `800 46px ${SERIF}`;
+  const tw = ctx.measureText(tier).width;
+  ctx.fillStyle = ACID;
+  roundRect(ctx, W - M - tw - 56, ly - 58, tw + 56, 84, 42);
+  ctx.fill();
+  ctx.fillStyle = "#07080d";
+  ctx.fillText(tier, W - M - tw - 28, ly);
+  line(ctx, M, y, M + (W - 2 * M) * (data.overall_score / 10), y, ACID, 4);
   y += diagram ? 80 : 90;
 
   // Catégories visibles gratuitement (autant que la place le permet au-dessus du pied)
@@ -129,7 +145,7 @@ async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
     ctx.fillStyle = INK;
     ctx.font = `500 26px ${SANS}`;
     spaced(ctx, cat.label.toUpperCase(), M, y, 4);
-    ctx.font = `64px ${SERIF}`;
+    ctx.font = `800 64px ${SERIF}`;
     const v = cat.score.toFixed(1);
     ctx.fillText(v, W - M - ctx.measureText(v).width, y + 8);
     y += 44;
@@ -140,8 +156,8 @@ async function render(data: PublicReport, diagram: DiagramData): Promise<Blob> {
   // Pied : appel à l'action
   const host = siteHost();
   ctx.fillStyle = INK;
-  ctx.font = `italic 72px ${SERIF}`;
-  ctx.fillText("Et toi ?", M, H - 170);
+  ctx.font = `800 72px ${SERIF}`;
+  ctx.fillText("Et toi, t'es quel tier ?", M, H - 170);
   ctx.font = `500 28px ${SANS}`;
   ctx.fillStyle = INK3;
   spaced(ctx, host.toUpperCase(), M, H - 110, 4);
