@@ -1,6 +1,8 @@
+import { PROMO_CENTS, PROMO_END, REGULAR_CENTS, promoActive } from "./promo";
 import { FREE_CATEGORY_COUNT, FREE_RECO_COUNT, type PublicReport, type StoredReport } from "./types";
 
-export const priceCents = () => Number(process.env.PRICE_CENTS ?? 500);
+// Prix en centimes d'euro, toujours calculé au moment de la demande (Noël puis prix normal).
+export const priceCents = () => (promoActive() ? PROMO_CENTS : REGULAR_CENTS);
 
 export function toPublic(s: StoredReport): PublicReport {
   const { report } = s;
@@ -12,6 +14,7 @@ export function toPublic(s: StoredReport): PublicReport {
     id: s.id,
     paid: s.paid,
     priceCents: priceCents(),
+    promo: promoActive() ? { endsAt: PROMO_END, afterCents: REGULAR_CENTS } : null,
     overall_score: report.overall_score,
     overall_summary: report.overall_summary,
     strengths: report.strengths,

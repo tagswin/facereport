@@ -218,6 +218,9 @@ button { font: inherit; cursor: pointer; }
 .paywall .check { color: #d6d9ec; }
 .price { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1; letter-spacing: -0.04em; color: var(--acid); }
 
+.promo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.promo-timer { font-size: 13px; color: #d6d9ec; font-variant-numeric: tabular-nums; }
+
 .section { margin-top: 56px; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 16px; }
 

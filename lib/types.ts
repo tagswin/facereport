@@ -29,6 +29,7 @@ export type PublicReport = {
   id: string;
   paid: boolean;
   priceCents: number;
+  promo: { endsAt: number; afterCents: number } | null; // offre de Noël en cours
   overall_score: number;
   overall_summary: string;
   strengths: string[];

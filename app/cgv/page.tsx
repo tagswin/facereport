@@ -4,6 +4,9 @@ import { BRAND } from "@/lib/brand";
 import { LEGAL } from "@/lib/legal";
 import { priceCents } from "@/lib/public";
 
+// Recalculée régulièrement pour que le prix affiché suive la fin de l'offre de Noël.
+export const revalidate = 600;
+
 export const metadata: Metadata = { title: `Conditions générales de vente · ${BRAND}`, robots: { index: false, follow: true } };
 
 // Modèle de CGV pour la vente d'un contenu numérique à des particuliers.

@@ -145,7 +145,7 @@ function Report() {
         </div>
       </section>
 
-      {!data.paid && <Paywall id={id} price={data.priceCents} />}
+      {!data.paid && <Paywall id={id} price={data.priceCents} promo={data.promo} />}
 
       {/* Recommandations */}
       <section className="section">
@@ -184,7 +184,7 @@ function Report() {
   );
 }
 
-function Paywall({ id, price }: { id: string; price: number }) {
+function Paywall({ id, price, promo }: { id: string; price: number; promo: PublicReport["promo"] }) {
   const [adult, setAdult] = useState(false);
   const [waiver, setWaiver] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -208,7 +208,7 @@ function Paywall({ id, price }: { id: string; price: number }) {
     }
   }
 
-  const euros = (price / 100).toLocaleString("fr-FR", { minimumFractionDigits: price % 100 ? 2 : 0 });
+  const euros = fmtEuros(price);
 
   return (
     <section className="section no-print">
@@ -222,7 +222,13 @@ function Paywall({ id, price }: { id: string; price: number }) {
             </p>
           </div>
           <div>
+            {promo && <PromoBadge promo={promo} />}
             <div className="price">{euros} €</div>
+            {promo && (
+              <p className="small" style={{ marginTop: 8, color: "#d6d9ec" }}>
+                Prix spécial Noël jusqu&apos;au 31 décembre, puis {fmtEuros(promo.afterCents)} € à partir du 1er janvier.
+              </p>
+            )}
             <label className="check">
               <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
               <span>Je confirme avoir 18 ans ou plus.</span>
@@ -244,6 +250,35 @@ function Paywall({ id, price }: { id: string; price: number }) {
         </div>
       </div>
     </section>
+  );
+}
+
+const fmtEuros = (c: number) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: c % 100 ? 2 : 0 });
+
+// Mention « Spécial Noël » avec compte à rebours, qui disparaît d'elle-même à la fin de l'offre.
+function PromoBadge({ promo }: { promo: NonNullable<PublicReport["promo"]> }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (now !== null && now >= promo.endsAt) return null;
+  const left = Math.max(0, promo.endsAt - (now ?? promo.endsAt));
+  const d = Math.floor(left / 86400000);
+  const h = Math.floor(left / 3600000) % 24;
+  const m = Math.floor(left / 60000) % 60;
+  const s = Math.floor(left / 1000) % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <div className="promo">
+      <span className="tier">Spécial Noël</span>
+      {now !== null && (
+        <span className="promo-timer">
+          Fin dans {d > 0 ? `${d} j ` : ""}{pad(h)} h {pad(m)} min {pad(s)} s
+        </span>
+      )}
+    </div>
   );
 }
 
