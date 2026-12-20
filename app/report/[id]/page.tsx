@@ -7,7 +7,7 @@ import Diagram from "./Diagram";
 import ShareScore from "./ShareScore";
 import { loadDiagram } from "@/lib/face";
 import type { Metrics, PublicReport } from "@/lib/types";
-import { tierOf } from "@/lib/tier";
+import { TIERS, tierIndex, tierOf } from "@/lib/tier";
 import { formatPrice, type Key } from "@/lib/i18n";
 import { useLang } from "../../LangProvider";
 
@@ -97,7 +97,8 @@ function Report() {
               </div>
             </div>
             <div className="bar"><i style={{ width: `${data.overall_score * 10}%` }} /></div>
-            <p className="cat-comment" style={{ fontSize: 15 }}>{data.overall_summary}</p>
+            <TierScale score={data.overall_score} label={t("rep.scale")} />
+            <p className="cat-comment" style={{ fontSize: 15, marginTop: 18 }}>{data.overall_summary}</p>
           </div>
           {data.strengths.length > 0 && (
             <div>
@@ -344,6 +345,18 @@ function PromoBadge({ promo }: { promo: NonNullable<PublicReport["promo"]> }) {
           {t("pay.ends")} {d > 0 ? `${d} ${lang === "fr" ? "j" : "d"} ` : ""}{pad(h)} h {pad(m)} min {pad(s)} s
         </span>
       )}
+    </div>
+  );
+}
+
+// Échelle complète des tiers, du plus bas au plus haut, avec le niveau de la personne surligné.
+function TierScale({ score, label }: { score: number; label: string }) {
+  const mine = tierIndex(score);
+  return (
+    <div className="tier-scale" aria-label={label}>
+      {TIERS.map((tr, i) => (
+        <span key={tr.short} className={i === mine ? "on" : i < mine ? "below" : ""}>{tr.short}</span>
+      ))}
     </div>
   );
 }
