@@ -2,8 +2,25 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-type Stats = { clicks: number; analyses: number; sales: number; revenueCents: number; commissionCents: number; paidOutCents: number };
-type Row = { code: string; name: string; commissionPct: number; link: string; statsLink: string; stats: Stats };
+type Stats = {
+  clicks: number;
+  analyses: number;
+  sales: number;
+  revenueCents: number;
+  commissionCents: number;
+  paidOutCents: number;
+  freeUnlocks: number;
+};
+type Row = {
+  code: string;
+  name: string;
+  commissionPct: number;
+  link: string;
+  statsLink: string;
+  freeLink: string;
+  freeQuota: number | null;
+  stats: Stats;
+};
 
 const eur = (c: number) => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 const conv = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : "–");
@@ -90,7 +107,7 @@ export default function Admin() {
             <thead>
               <tr>
                 <th>Influenceur</th><th>Clics</th><th>Analyses</th><th>Ventes</th><th>Conversion</th>
-                <th>CA</th><th>Commission</th><th>À verser</th><th></th>
+                <th>CA</th><th>Commission</th><th>À verser</th><th>Gratuits</th><th></th>
               </tr>
             </thead>
             <tbody>
@@ -104,6 +121,33 @@ export default function Admin() {
                       <div className="admin-actions">
                         <button onClick={() => navigator.clipboard.writeText(r.link)}>Copier le lien</button>
                         <button onClick={() => navigator.clipboard.writeText(r.statsLink)}>Copier sa page de stats</button>
+                        <button
+                          title="Lien personnel à envoyer en privé à l'influenceur : ses rapports deviennent gratuits sur son téléphone. À ne pas mettre en bio."
+                          onClick={() => navigator.clipboard.writeText(r.freeLink)}
+                        >
+                          Copier son lien d&apos;accès gratuit
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (window.confirm(`Changer le lien d'accès gratuit de ${r.name} ? L'ancien ne marchera plus, même sur son téléphone : il faudra lui renvoyer le nouveau.`))
+                              call("PATCH", { code: r.code, regenerateFreeKey: true });
+                          }}
+                        >
+                          Changer le lien gratuit
+                        </button>
+                        <button
+                          onClick={() => {
+                            const v = window.prompt(
+                              `Nombre de rapports gratuits pour ${r.name} (laisser vide = illimité)`,
+                              r.freeQuota === null ? "" : String(r.freeQuota)
+                            );
+                            if (v === null) return;
+                            const q = v.trim() === "" ? null : Number(v.trim());
+                            call("PATCH", { code: r.code, freeQuota: q });
+                          }}
+                        >
+                          Gratuits : {r.freeQuota === null ? "illimité" : r.freeQuota} · modifier
+                        </button>
                         <button
                           onClick={() => {
                             const v = window.prompt(`Nouvelle commission pour ${r.name} (en %)`, String(r.commissionPct));
@@ -128,6 +172,15 @@ export default function Admin() {
                     <td>{eur(r.stats.revenueCents)}</td>
                     <td>{eur(r.stats.commissionCents)}</td>
                     <td><strong>{eur(due)}</strong></td>
+                    <td>
+                      {r.stats.freeUnlocks}
+                      {r.freeQuota !== null && ` / ${r.freeQuota}`}
+                      {r.freeQuota !== null && r.stats.freeUnlocks > 0 && (
+                        <div className="admin-actions">
+                          <button onClick={() => call("PATCH", { code: r.code, resetFreeUnlocks: true })}>Remettre à 0</button>
+                        </div>
+                      )}
+                    </td>
                     <td>
                       {due > 0 && (
                         <button

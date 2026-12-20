@@ -149,7 +149,10 @@ function Report() {
         </div>
       </section>
 
-      {!data.paid && <Paywall id={id} price={data.priceCents} promo={data.promo} />}
+      {!data.paid && data.freeAccess && <FreeUnlock id={id} left={data.freeAccess.left} />}
+      {!data.paid && !(data.freeAccess && data.freeAccess.left !== 0) && (
+        <Paywall id={id} price={data.priceCents} promo={data.promo} />
+      )}
 
       {/* Recommandations */}
       <section className="section">
@@ -248,6 +251,67 @@ function Paywall({ id, price, promo }: { id: string; price: number; promo: Publi
               {loading ? t("pay.redirect") : t("pay.cta")}
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>{t("pay.methods")}</p>
+            {error && <p className="error">{error}</p>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Déblocage gratuit, visible seulement par un influenceur passé par son lien secret.
+function FreeUnlock({ id, left }: { id: string; left: number | null }) {
+  const { lang, t } = useLang();
+  const [adult, setAdult] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (left === 0) {
+    return (
+      <section className="section no-print">
+        <p className="muted small">{t("vip.none")}</p>
+      </section>
+    );
+  }
+
+  async function unlock() {
+    setLoading(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/free-unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reportId: id, adult, lang }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.url) throw new Error(d.error ?? t("err.unknown"));
+      window.location.href = d.url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("err.unknown"));
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section className="section no-print">
+      <div className="card paywall">
+        <div className="grid g2" style={{ alignItems: "end", gap: 32 }}>
+          <div>
+            <p className="eyebrow" style={{ color: "#b3b8d8" }}>{t("vip.eyebrow")}</p>
+            <h2 className="h2" style={{ marginTop: 12 }}>{t("vip.title")}</h2>
+            <p className="muted" style={{ marginTop: 12 }}>{t("vip.desc")}</p>
+          </div>
+          <div>
+            <p className="small" style={{ color: "#d6d9ec" }}>
+              {left === null ? t("vip.unlimited") : t("vip.left", { n: String(left) })}
+            </p>
+            <label className="check">
+              <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+              <span>{t("pay.adult")}</span>
+            </label>
+            <button className="btn full" style={{ marginTop: 18 }} disabled={!adult || loading} onClick={unlock}>
+              {loading ? "…" : t("vip.cta")}
+            </button>
             {error && <p className="error">{error}</p>}
           </div>
         </div>

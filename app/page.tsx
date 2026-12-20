@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { analyzeFile, saveDiagram } from "@/lib/face";
 import HeroPhone from "./HeroPhone";
@@ -20,6 +20,15 @@ export default function Home() {
   const [over, setOver] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [vip, setVip] = useState(false);
+
+  // Retour du lien secret d'un influenceur (/vip/...) : on confirme que l'accès gratuit est actif.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("vip") === "1") {
+      setVip(true);
+      window.history.replaceState(null, "", "/");
+    }
+  }, []);
 
   function pick(f: File | undefined) {
     if (!f) return;
@@ -56,6 +65,11 @@ export default function Home() {
 
   return (
     <>
+      {vip && (
+        <p className="card soft small" style={{ marginTop: 16, padding: "12px 16px" }}>
+          {t("vip.active")}
+        </p>
+      )}
       <section className="hero">
         <div className="hero-copy">
           <span className="pill"><i />{t("home.pill")}</span>

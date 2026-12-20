@@ -22,6 +22,7 @@ export type StoredReport = {
   report: FullReport;
   metrics: Metrics;
   ref?: string | null; // code de l'influenceur qui a amené ce client, s'il y en a un
+  freeBy?: string; // débloqué gratuitement par cet influenceur (aucune vente comptée)
 };
 
 // Ce que reçoit le navigateur : la version gratuite n'embarque jamais le contenu verrouillé.
@@ -39,6 +40,8 @@ export type PublicReport = {
   lockedCategories: { key: string; label: string }[];
   recommendations: Recommendation[];
   lockedRecommendationCount: number;
+  // Présent seulement pour un influenceur passé par son lien secret : rapports gratuits restants (null = illimité).
+  freeAccess?: { left: number | null } | null;
 };
 
 export type Metrics = {

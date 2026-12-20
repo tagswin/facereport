@@ -3,6 +3,7 @@ import { getReport } from "@/lib/store";
 import { toPublic, priceCents } from "@/lib/public";
 import { unlockReport } from "@/lib/sales";
 import { stripe } from "@/lib/stripe";
+import { freeLeft, getStats, vipFromRequest } from "@/lib/affiliates";
 
 export const runtime = "nodejs";
 
@@ -25,5 +26,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
   }
 
-  return NextResponse.json(toPublic(report));
+  const pub = toPublic(report);
+  // Influenceur passé par son lien secret : on lui propose le déblocage gratuit.
+  if (!report.paid) {
+    const vip = await vipFromRequest(req);
+    if (vip) pub.freeAccess = { left: freeLeft(vip, await getStats(vip.code)) };
+  }
+  return NextResponse.json(pub);
 }
