@@ -60,6 +60,11 @@ const fr = {
   "face.profile": "Visage trop de profil. Regarde l'objectif, de face.",
   "face.unreadable": "Image illisible. Utilise un JPG ou PNG.",
   "err.unknown": "Erreur inconnue.",
+  "scan.s1": "Détection des 468 repères du visage",
+  "scan.s2": "Mesure de la symétrie et des tiers",
+  "scan.s3": "Notation des 15 critères",
+  "scan.s4": "Calcul de ton tier et de ton plan",
+  "scan.thirds": "Tiers du visage",
 
   // Rapport
   "rep.loading": "Chargement du rapport…",
@@ -119,11 +124,14 @@ const fr = {
   "share.cta": "Et toi, t'es quel tier ?",
 
   // Tiers
-  "tier.Chad": "Top tier",
+  "tier.True Adam": "Le sommet de l'échelle",
   "tier.Chadlite": "Au-dessus du lot",
   "tier.HTN": "High Tier Normie",
   "tier.MTN": "Mid Tier Normie",
   "tier.LTN": "Low Tier Normie",
+  "tier.Sub 5": "Sous la moyenne, gros potentiel",
+  "tier.Sub 3": "Tout à construire",
+  "rep.scale": "Échelle des tiers",
 };
 
 export type Key = keyof typeof fr;
@@ -181,6 +189,11 @@ const en: Record<Key, string> = {
   "face.profile": "Face turned too far. Look straight at the camera.",
   "face.unreadable": "Unreadable image. Use a JPG or PNG.",
   "err.unknown": "Unknown error.",
+  "scan.s1": "Detecting 468 facial landmarks",
+  "scan.s2": "Measuring symmetry and thirds",
+  "scan.s3": "Rating 15 traits",
+  "scan.s4": "Working out your tier and plan",
+  "scan.thirds": "Facial thirds",
 
   "rep.loading": "Loading your report…",
   "rep.notFound": "Report not found.",
@@ -236,11 +249,14 @@ const en: Record<Key, string> = {
   "share.label": "OVERALL SCORE",
   "share.cta": "What tier are you?",
 
-  "tier.Chad": "Top tier",
+  "tier.True Adam": "The top of the scale",
   "tier.Chadlite": "Above the rest",
   "tier.HTN": "High Tier Normie",
   "tier.MTN": "Mid Tier Normie",
   "tier.LTN": "Low Tier Normie",
+  "tier.Sub 5": "Below average, big potential",
+  "tier.Sub 3": "Everything to build",
+  "rep.scale": "Tier scale",
 };
 
 export const DICT: Record<Lang, Record<Key, string>> = { fr, en };

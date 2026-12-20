@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { analyzeFile, saveDiagram } from "@/lib/face";
+import { analyzeFile, saveDiagram, type FaceResult } from "@/lib/face";
 import HeroPhone from "./HeroPhone";
+import ScanOverlay from "./ScanOverlay";
 import { useLang } from "./LangProvider";
 import type { Key } from "@/lib/i18n";
 
@@ -20,6 +21,7 @@ export default function Home() {
   const [over, setOver] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [face, setFace] = useState<FaceResult | null>(null);
 
   function pick(f: File | undefined) {
     if (!f) return;
@@ -33,8 +35,10 @@ export default function Home() {
     if (!file || !adult || !consent) return;
     setError(null);
     try {
+      setFace(null);
       setPhase("detecting");
       const face = await analyzeFile(file);
+      setFace(face);
       setPhase("analyzing");
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -88,28 +92,32 @@ export default function Home() {
         </div>
 
         <div className="card">
-          <div
-            className={`drop ${over ? "over" : ""}`}
-            onClick={() => !busy && input.current?.click()}
-            onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files[0]); }}
-          >
-            <input ref={input} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
-            {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="" />
-            ) : (
-              <>
-                <svg width="40" height="40" viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="1.4">
-                  <ellipse cx="19" cy="18" rx="10" ry="13" />
-                  <path d="M19 5v26M9 14h20M11 23h16" strokeDasharray="2 2" />
-                </svg>
-                <p style={{ marginTop: 16, fontSize: 15, color: "#fff", fontWeight: 600 }}>{t("home.drop")}</p>
-                <p className="muted small" style={{ marginTop: 6 }}>{t("home.dropHint")}</p>
-              </>
-            )}
-          </div>
+          {busy ? (
+            <ScanOverlay preview={preview} face={face} phase={phase === "detecting" ? "detecting" : "analyzing"} />
+          ) : (
+            <div
+              className={`drop ${over ? "over" : ""}`}
+              onClick={() => !busy && input.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+              onDragLeave={() => setOver(false)}
+              onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files[0]); }}
+            >
+              <input ref={input} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
+              {preview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={preview} alt="" />
+              ) : (
+                <>
+                  <svg width="40" height="40" viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <ellipse cx="19" cy="18" rx="10" ry="13" />
+                    <path d="M19 5v26M9 14h20M11 23h16" strokeDasharray="2 2" />
+                  </svg>
+                  <p style={{ marginTop: 16, fontSize: 15, color: "#fff", fontWeight: 600 }}>{t("home.drop")}</p>
+                  <p className="muted small" style={{ marginTop: 6 }}>{t("home.dropHint")}</p>
+                </>
+              )}
+            </div>
+          )}
 
           <label className="check">
             <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} disabled={busy} />
@@ -127,12 +135,6 @@ export default function Home() {
             {busy ? t("home.running") : t("home.run")}
           </button>
 
-          {busy && (
-            <div className="status">
-              <span className="spinner" />
-              {phase === "detecting" ? t("home.detecting") : t("home.analyzing")}
-            </div>
-          )}
           {error && <p className="error">{error}</p>}
         </div>
       </section>
