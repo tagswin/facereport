@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { analyzeFile, saveDiagram, type FaceResult } from "@/lib/face";
+import { startQuiz } from "@/lib/quiz";
 import HeroPhone from "./HeroPhone";
 import ScanOverlay from "./ScanOverlay";
 import { useLang } from "./LangProvider";
@@ -57,6 +58,7 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? t("err.unknown"));
       saveDiagram(data.id, face);
+      startQuiz(data.id);
       router.push(`/report/${data.id}`);
     } catch (e) {
       setError(e instanceof Error ? t(e.message as Key) : t("err.unknown"));

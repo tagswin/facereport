@@ -37,6 +37,9 @@ export default async function Confidentialite() {
           Le texte du rapport et les mesures chiffrées sont conservés 30 jours pour que tu puisses y accéder, puis
           supprimés automatiquement.
         </li>
+        <li>
+          Tes réponses aux questions posées après le scan restent dans ton navigateur : elles ne nous sont pas envoyées.
+        </li>
         <li>Le paiement est traité par Stripe ; nous ne voyons jamais tes données bancaires.</li>
         <li>
           Si tu arrives par le lien d&apos;un partenaire, un cookie retient son code pendant 30 jours, uniquement pour lui
@@ -97,6 +100,7 @@ function PrivacyEn() {
       <ul>
         <li>The photo is not saved on our servers. The diagram stays in your browser.</li>
         <li>The report text and the measurements are kept for 30 days so you can access them, then deleted automatically.</li>
+        <li>Your answers to the questions asked after the scan stay in your browser: they are not sent to us.</li>
         <li>Payment is handled by Stripe; we never see your bank details.</li>
         <li>
           If you arrive through a partner&apos;s link, a cookie remembers their code for 30 days, only to credit their

@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import Diagram from "./Diagram";
+import Quiz from "./Quiz";
 import ShareScore from "./ShareScore";
 import { loadDiagram } from "@/lib/face";
+import { loadAnswers, quizPending, saveQuiz, type QuizAnswers } from "@/lib/quiz";
 import type { Metrics, PublicReport } from "@/lib/types";
 import { TIERS, tierIndex, tierOf } from "@/lib/tier";
 import { formatPrice, type Key } from "@/lib/i18n";
@@ -35,9 +37,13 @@ function Report() {
   const [data, setData] = useState<PublicReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [diagram, setDiagram] = useState<ReturnType<typeof loadDiagram>>(null);
+  const [quiz, setQuiz] = useState(false);
+  const [answers, setAnswers] = useState<QuizAnswers>({});
 
   useEffect(() => {
     setDiagram(loadDiagram(id));
+    setQuiz(quizPending(id));
+    setAnswers(loadAnswers(id));
     const sid = search.get("session_id");
     fetch(`/api/report/${id}${sid ? `?session_id=${encodeURIComponent(sid)}` : ""}`)
       .then(async (r) => {
@@ -51,6 +57,18 @@ function Report() {
 
   if (error) return <p className="error" style={{ padding: "80px 0" }}>{error}</p>;
   if (!data) return <Loading />;
+  if (quiz && !data.paid) {
+    return (
+      <Quiz
+        onDone={(a) => {
+          saveQuiz(id, a);
+          setAnswers(a);
+          setQuiz(false);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
 
   const score = data.overall_score;
   const date = new Date().toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -101,20 +119,28 @@ function Report() {
                 </div>
                 <div className="bar"><i style={{ width: `${score * 10}%` }} /></div>
                 <TierScale score={score} label={t("rep.scale")} />
-                <p className="cat-comment" style={{ fontSize: 15, marginTop: 18 }}>{data.overall_summary}</p>
+                {answers.self && (
+                  <p className="small" style={{ marginTop: 18, color: "#fff", fontWeight: 600 }}>
+                    {t("quiz.compare", { n: answers.self, score: score.toFixed(1) })}
+                  </p>
+                )}
+                <p className="cat-comment" style={{ fontSize: 15, marginTop: answers.self ? 8 : 18 }}>{data.overall_summary}</p>
               </>
             ) : (
               <>
                 <div className="score-row" style={{ marginTop: 18 }}>
                   <div className="score-big">
-                    ?
+                    <span className="score-blur" aria-hidden>?.?</span>
                     <small>/ 10</small>
                   </div>
                   <span className="tier big tier-locked"><Lock /> {t("rep.tierLocked")}</span>
                 </div>
                 <div className="bar" />
                 <TierScale score={null} label={t("rep.scale")} />
-                <p className="cat-comment" style={{ fontSize: 15, marginTop: 18 }}>{t("rep.lockedText")}</p>
+                <p className="cat-comment" style={{ fontSize: 15, marginTop: 18 }}>
+                  {answers.self && <><b style={{ color: "#fff" }}>{t("quiz.recap", { n: answers.self })}</b>{" "}</>}
+                  {t("rep.lockedText")}
+                </p>
                 <a className="btn full no-print" style={{ marginTop: 20 }} href="#debloquer">{t("rep.lockedCta")}</a>
               </>
             )}
