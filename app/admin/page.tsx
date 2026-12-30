@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import QrCode from "../QrCode";
 
 type Stats = {
   clicks: number;
@@ -29,6 +30,7 @@ export default function Admin() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [needLogin, setNeedLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [qrFor, setQrFor] = useState<string | null>(null); // influenceur dont le QR code est affiché
 
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/affiliates", { cache: "no-store" });
@@ -120,6 +122,9 @@ export default function Admin() {
                       <div className="muted small">{r.link}</div>
                       <div className="admin-actions">
                         <button onClick={() => navigator.clipboard.writeText(r.link)}>Copier le lien</button>
+                        <button aria-expanded={qrFor === r.code} onClick={() => setQrFor(qrFor === r.code ? null : r.code)}>
+                          {qrFor === r.code ? "Masquer le QR code" : "QR code"}
+                        </button>
                         <button onClick={() => navigator.clipboard.writeText(r.statsLink)}>Copier sa page de stats</button>
                         <button
                           title="Lien personnel à envoyer en privé à l'influenceur : ses rapports deviennent gratuits sur son téléphone. À ne pas mettre en bio."
@@ -164,6 +169,7 @@ export default function Admin() {
                           Supprimer
                         </button>
                       </div>
+                      {qrFor === r.code && <QrCode link={r.link} code={r.code} />}
                     </td>
                     <td>{r.stats.clicks}</td>
                     <td>{r.stats.analyses}</td>
