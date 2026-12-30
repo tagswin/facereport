@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import Diagram from "./Diagram";
+import Quiz from "./Quiz";
 import ShareScore from "./ShareScore";
 import { loadDiagram } from "@/lib/face";
+import { loadAnswers, quizPending, saveQuiz, type QuizAnswers } from "@/lib/quiz";
 import type { Metrics, PublicReport } from "@/lib/types";
 import { TIERS, tierIndex, tierOf } from "@/lib/tier";
 import { formatPrice, type Key } from "@/lib/i18n";
@@ -35,9 +37,13 @@ function Report() {
   const [data, setData] = useState<PublicReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [diagram, setDiagram] = useState<ReturnType<typeof loadDiagram>>(null);
+  const [quiz, setQuiz] = useState(false);
+  const [answers, setAnswers] = useState<QuizAnswers>({});
 
   useEffect(() => {
     setDiagram(loadDiagram(id));
+    setQuiz(quizPending(id));
+    setAnswers(loadAnswers(id));
     const sid = search.get("session_id");
     fetch(`/api/report/${id}${sid ? `?session_id=${encodeURIComponent(sid)}` : ""}`)
       .then(async (r) => {
@@ -51,7 +57,20 @@ function Report() {
 
   if (error) return <p className="error" style={{ padding: "80px 0" }}>{error}</p>;
   if (!data) return <Loading />;
+  if (quiz && !data.paid) {
+    return (
+      <Quiz
+        onDone={(a) => {
+          saveQuiz(id, a);
+          setAnswers(a);
+          setQuiz(false);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
 
+  const score = data.overall_score;
   const date = new Date().toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
@@ -63,7 +82,7 @@ function Report() {
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <span className="muted small">{date}</span>
-          <ShareScore data={data} diagram={diagram} />
+          {score !== null && <ShareScore data={data} score={score} diagram={diagram} />}
           {data.paid && (
             <button className="btn ghost no-print" style={{ height: 40, padding: "0 18px" }} onClick={() => window.print()}>
               {t("rep.pdf")}
@@ -86,19 +105,45 @@ function Report() {
         <div className="card score-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
           <div>
             <p className="eyebrow" style={{ color: "#b3b8d8" }}>{t("rep.overall")}</p>
-            <div className="score-row" style={{ marginTop: 18 }}>
-              <div className="score-big">
-                {data.overall_score.toFixed(1)}
-                <small>/ 10</small>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <span className="tier big">{tierOf(data.overall_score).short}</span>
-                <p className="small" style={{ marginTop: 8, color: "#b3b8d8" }}>{t(tierOf(data.overall_score).key)}</p>
-              </div>
-            </div>
-            <div className="bar"><i style={{ width: `${data.overall_score * 10}%` }} /></div>
-            <TierScale score={data.overall_score} label={t("rep.scale")} />
-            <p className="cat-comment" style={{ fontSize: 15, marginTop: 18 }}>{data.overall_summary}</p>
+            {score !== null ? (
+              <>
+                <div className="score-row" style={{ marginTop: 18 }}>
+                  <div className="score-big">
+                    {score.toFixed(1)}
+                    <small>/ 10</small>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <span className="tier big">{tierOf(score).short}</span>
+                    <p className="small" style={{ marginTop: 8, color: "#b3b8d8" }}>{t(tierOf(score).key)}</p>
+                  </div>
+                </div>
+                <div className="bar"><i style={{ width: `${score * 10}%` }} /></div>
+                <TierScale score={score} label={t("rep.scale")} />
+                {answers.self && (
+                  <p className="small" style={{ marginTop: 18, color: "#fff", fontWeight: 600 }}>
+                    {t("quiz.compare", { n: answers.self, score: score.toFixed(1) })}
+                  </p>
+                )}
+                <p className="cat-comment" style={{ fontSize: 15, marginTop: answers.self ? 8 : 18 }}>{data.overall_summary}</p>
+              </>
+            ) : (
+              <>
+                <div className="score-row" style={{ marginTop: 18 }}>
+                  <div className="score-big">
+                    <span className="score-blur" aria-hidden>?.?</span>
+                    <small>/ 10</small>
+                  </div>
+                  <span className="tier big tier-locked"><Lock /> {t("rep.tierLocked")}</span>
+                </div>
+                <div className="bar" />
+                <TierScale score={null} label={t("rep.scale")} />
+                <p className="cat-comment" style={{ fontSize: 15, marginTop: 18 }}>
+                  {answers.self && <><b style={{ color: "#fff" }}>{t("quiz.recap", { n: answers.self })}</b>{" "}</>}
+                  {t("rep.lockedText")}
+                </p>
+                <a className="btn full no-print" style={{ marginTop: 20 }} href="#debloquer">{t("rep.lockedCta")}</a>
+              </>
+            )}
           </div>
           {data.strengths.length > 0 && (
             <div>
@@ -108,6 +153,16 @@ function Report() {
           )}
         </div>
       </div>
+
+      {/* Déblocage, juste sous la note verrouillée */}
+      {!data.paid && (
+        <div id="debloquer" style={{ scrollMarginTop: 16 }}>
+          {data.freeAccess && <FreeUnlock id={id} left={data.freeAccess.left} />}
+          {!(data.freeAccess && data.freeAccess.left !== 0) && (
+            <Paywall id={id} price={data.priceCents} promo={data.promo} />
+          )}
+        </div>
+      )}
 
       {/* Mesures */}
       <section className="section">
@@ -128,13 +183,15 @@ function Report() {
         </div>
         <div className="grid g3">
           {data.categories.map((c) => (
-            <div key={c.key} className="card">
+            <div key={c.key} className={c.score === null ? "card locked" : "card"}>
               <div className="cat-head">
                 <span className="cat-label">{c.label}</span>
-                <span className="cat-score">{c.score.toFixed(1)}<small>/10</small></span>
+                {c.score !== null
+                  ? <span className="cat-score">{c.score.toFixed(1)}<small>/10</small></span>
+                  : <Lock />}
               </div>
-              <div className="bar"><i style={{ width: `${c.score * 10}%` }} /></div>
-              <p className="cat-comment">{c.comment}</p>
+              {c.score !== null && <div className="bar"><i style={{ width: `${c.score * 10}%` }} /></div>}
+              <p className="cat-comment" style={c.score === null ? { marginTop: 12 } : undefined}>{c.comment}</p>
             </div>
           ))}
           {data.lockedCategories.map((c) => (
@@ -149,11 +206,6 @@ function Report() {
           ))}
         </div>
       </section>
-
-      {!data.paid && data.freeAccess && <FreeUnlock id={id} left={data.freeAccess.left} />}
-      {!data.paid && !(data.freeAccess && data.freeAccess.left !== 0) && (
-        <Paywall id={id} price={data.priceCents} promo={data.promo} />
-      )}
 
       {/* Recommandations */}
       <section className="section">
@@ -350,8 +402,8 @@ function PromoBadge({ promo }: { promo: NonNullable<PublicReport["promo"]> }) {
 }
 
 // Échelle complète des tiers, du plus bas au plus haut, avec le niveau de la personne surligné.
-function TierScale({ score, label }: { score: number; label: string }) {
-  const mine = tierIndex(score);
+function TierScale({ score, label }: { score: number | null; label: string }) {
+  const mine = score === null ? -1 : tierIndex(score);
   return (
     <div className="tier-scale" aria-label={label}>
       {TIERS.map((tr, i) => (

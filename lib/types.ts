@@ -31,12 +31,13 @@ export type PublicReport = {
   paid: boolean;
   priceCents: number;
   promo: { endsAt: number; afterCents: number } | null; // offre de Noël en cours
-  overall_score: number;
-  overall_summary: string;
+  // null tant que le rapport n'est pas payé : la note, le tier et le résumé sont le cœur de l'offre.
+  overall_score: number | null;
+  overall_summary: string | null;
   strengths: string[];
   photo_note: string;
   metrics: Metrics;
-  categories: (Category & { locked?: false })[];
+  categories: (Omit<Category, "score"> & { score: number | null })[];
   lockedCategories: { key: string; label: string }[];
   recommendations: Recommendation[];
   lockedRecommendationCount: number;

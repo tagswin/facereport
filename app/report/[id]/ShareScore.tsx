@@ -20,9 +20,9 @@ const ACID = "#c6ff3d";
 const SERIF = '"Inter Tight", Inter, -apple-system, Arial, sans-serif';
 const SANS = 'Inter, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
-// Bouton « Partager mon score » : génère une image au format story (1080×1920) dans le navigateur.
+// Bouton « Partager mon score » : visible une fois le rapport débloqué, génère une image au format story (1080×1920) dans le navigateur.
 // La photo n'est ajoutée que si la personne le choisit, et ne quitte jamais son appareil.
-export default function ShareScore({ data, diagram }: { data: PublicReport; diagram: DiagramData }) {
+export default function ShareScore({ data, score, diagram }: { data: PublicReport; score: number; diagram: DiagramData }) {
   const { lang, t } = useLang();
   const [withPhoto, setWithPhoto] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,7 +30,7 @@ export default function ShareScore({ data, diagram }: { data: PublicReport; diag
   async function share() {
     setBusy(true);
     try {
-      const blob = await render(data, withPhoto ? diagram : null, lang);
+      const blob = await render(data, score, withPhoto ? diagram : null, lang);
       const file = new File([blob], `${BRAND.toLowerCase()}-score.png`, { type: "image/png" });
       const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
       if (nav.canShare?.({ files: [file] })) {
@@ -63,7 +63,7 @@ export default function ShareScore({ data, diagram }: { data: PublicReport; diag
   );
 }
 
-async function render(data: PublicReport, diagram: DiagramData, lang: Lang): Promise<Blob> {
+async function render(data: PublicReport, overall: number, diagram: DiagramData, lang: Lang): Promise<Blob> {
   await Promise.all([
     document.fonts.load(`800 200px ${SERIF}`),
     document.fonts.load(`500 30px ${SANS}`),
@@ -121,7 +121,7 @@ async function render(data: PublicReport, diagram: DiagramData, lang: Lang): Pro
   const big = diagram ? 210 : 380;
   ctx.fillStyle = INK;
   ctx.font = `800 ${big}px ${SERIF}`;
-  const score = data.overall_score.toFixed(1);
+  const score = overall.toFixed(1);
   const sy = y + big * 0.92;
   ctx.fillText(score, M - 6, sy);
   const sw = ctx.measureText(score).width;
@@ -131,7 +131,7 @@ async function render(data: PublicReport, diagram: DiagramData, lang: Lang): Pro
   y = sy + 50;
   line(ctx, M, y, W - M, y, LINE, 4);
   // Tier
-  const tier = tierOf(data.overall_score).short.toUpperCase();
+  const tier = tierOf(overall).short.toUpperCase();
   ctx.font = `800 46px ${SERIF}`;
   const tw = ctx.measureText(tier).width;
   ctx.fillStyle = ACID;
@@ -139,17 +139,17 @@ async function render(data: PublicReport, diagram: DiagramData, lang: Lang): Pro
   ctx.fill();
   ctx.fillStyle = "#07080d";
   ctx.fillText(tier, W - M - tw - 28, ly);
-  line(ctx, M, y, M + (W - 2 * M) * (data.overall_score / 10), y, ACID, 4);
+  line(ctx, M, y, M + (W - 2 * M) * (overall / 10), y, ACID, 4);
   y += diagram ? 80 : 90;
 
-  // Catégories visibles gratuitement (autant que la place le permet au-dessus du pied)
+  // Premières catégories (autant que la place le permet au-dessus du pied)
   for (const cat of data.categories.slice(0, 3)) {
     if (y > H - 330) break;
     ctx.fillStyle = INK;
     ctx.font = `500 26px ${SANS}`;
     spaced(ctx, cat.label.toUpperCase(), M, y, 4);
     ctx.font = `800 64px ${SERIF}`;
-    const v = cat.score.toFixed(1);
+    const v = (cat.score ?? 0).toFixed(1);
     ctx.fillText(v, W - M - ctx.measureText(v).width, y + 8);
     y += 44;
     line(ctx, M, y, W - M, y, LINE);

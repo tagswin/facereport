@@ -6,7 +6,7 @@ Next.js 16 · Claude (vision) · MediaPipe · Stripe · Upstash Redis
 
 1. **Navigateur** : la photo est recadrée et MediaPipe Face Landmarker détecte 468 repères en local. Le site calcule les mesures (symétrie, tiers, écart des yeux, inclinaison canthale, ratios) et prépare le diagramme.
 2. **`/api/analyze`** : envoie la photo recadrée + les mesures à Claude avec **le prompt exact** (`lib/prompt.ts`). La réponse est forcée en JSON via un outil (`submit_report`), puis nettoyée. Seul le rapport texte est stocké (30 jours), jamais la photo.
-3. **`/report/[id]`** : score global, mesures et 3 catégories gratuites. Le reste est verrouillé côté serveur (le contenu payant n'est jamais envoyé au navigateur avant paiement).
+3. **`/report/[id]`** : 4 questions rapides juste après le scan (`lib/quiz.ts`, réponses gardées dans le navigateur, sans effet sur la note), puis diagramme, mesures, points forts et 3 commentaires gratuits, sans aucune note. La note globale, le tier et le reste sont verrouillés côté serveur (le contenu payant n'est jamais envoyé au navigateur avant paiement).
 4. **Paiement** : Stripe Checkout (prix dans `lib/promo.ts` : 5,99 € jusqu'au 31/12/2026, puis 10,99 €). Déblocage via le webhook `checkout.session.completed` et vérification directe de la session au retour.
 
 ## Affiliation influenceurs

@@ -47,8 +47,8 @@ export async function POST(req: Request) {
           product_data: {
             name: en ? "Full face report" : "Rapport esthétique complet",
             description: en
-              ? "All traits rated and the detailed glow-up plan."
-              : "Toutes les catégories notées et le plan d'amélioration détaillé.",
+              ? "Your score out of 10, your tier, all traits rated and the detailed glow-up plan."
+              : "Ta note sur 10, ton tier, toutes les catégories notées et le plan d'amélioration détaillé.",
           },
         },
       },
