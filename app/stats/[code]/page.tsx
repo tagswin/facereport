@@ -2,10 +2,12 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
+import QrCode from "../../QrCode";
 
 type S = {
   name: string;
   code: string;
+  link: string;
   commissionPct: number;
   clicks: number;
   analyses: number;
@@ -62,6 +64,14 @@ function Stats() {
         ))}
       </div>
       <p className="muted small" style={{ marginTop: 16 }}>Déjà versé : {eur(s.paidOutCents)}. Chiffres mis à jour en temps réel.</p>
+      <div className="card" style={{ marginTop: 24 }}>
+        <p className="eyebrow">Ton lien à partager</p>
+        <p className="promo-link">{s.link}</p>
+        <QrCode link={s.link} code={s.code} />
+        <p className="muted small" style={{ marginTop: 12 }}>
+          Le QR code ouvre ton lien : les scans comptent comme des clics. Sur téléphone, tu peux aussi rester appuyé sur l&apos;image pour l&apos;enregistrer.
+        </p>
+      </div>
     </div>
   );
 }
