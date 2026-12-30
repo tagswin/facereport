@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { getAffiliate, getStats, normalizeCode } from "@/lib/affiliates";
+import { siteUrl } from "@/lib/stripe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
   return NextResponse.json({
     name: a.name,
     code: a.code,
+    link: `${siteUrl()}/r/${a.code}`,
     commissionPct: a.commissionPct,
     clicks: s.clicks,
     analyses: s.analyses,

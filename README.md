@@ -15,7 +15,8 @@ Next.js 16 · Claude (vision) · MediaPipe · Stripe · Upstash Redis
 - Le code est retenu 30 jours (le dernier lien cliqué l'emporte), rattaché au rapport dès l'analyse puis à la session Stripe.
 - Chaque vente n'est comptée qu'une fois, même si le webhook et le retour de paiement arrivent ensemble.
 - Le tableau montre clics, analyses, ventes, conversion, chiffre d'affaires, commission et reste à verser. « Marquer versé » remet le reste à 0 après ton virement.
-- Chaque influenceur a une page privée (« Copier sa page de stats ») avec seulement ses chiffres.
+- Chaque influenceur a une page privée (« Copier sa page de stats ») avec ses chiffres, son lien et son QR code.
+- QR code : bouton « QR code » dans `/admin`, téléchargeable en PNG. Il ouvre le lien `/r/<code>`, donc les scans sont comptés comme des clics.
 - Les données d'affiliation sont dans Upstash Redis (en mémoire en local : elles s'effacent quand tu relances `npm run dev`).
 
 ## Lancer en local
